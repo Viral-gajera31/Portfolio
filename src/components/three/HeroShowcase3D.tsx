@@ -329,24 +329,26 @@ export function HeroShowcase3D() {
       }
 
       // Update 3D-projected orbiting tech stack pills (front vs back depth sorting)
-      const isCompact = stage.clientWidth < 400;
-      const scaleMult = isCompact ? 0.68 : 1;
+      const isCompact = stage.clientWidth < 440;
+      const scaleXMult = isCompact ? 0.56 : 1;
+      const scaleYMult = isCompact ? 1.02 : 1;
 
       ORBIT_PILLS.forEach((pill, i) => {
         const el = pillRefs.current[i];
         if (!el) return;
 
         const angle = (prefersReduced ? 0 : elapsed * pill.speed) + pill.phase;
-        const rawX = Math.cos(angle) * pill.radiusX * scaleMult;
-        const rawZ = Math.sin(angle) * pill.radiusZ * scaleMult;
+        const rawX = Math.cos(angle) * pill.radiusX * scaleXMult;
+        const rawZ = Math.sin(angle) * pill.radiusZ * scaleXMult;
         const rawY =
           (Math.sin(angle * 1.2 + pill.tilt) * pill.radiusY +
             Math.cos(angle) * pill.tilt * 36) *
-          scaleMult;
+          scaleYMult;
 
-        const maxZ = pill.radiusZ * scaleMult;
+        const maxZ = pill.radiusZ * scaleXMult;
         const depthNorm = (rawZ / Math.max(maxZ, 1) + 1) * 0.5;
-        const pillScale = 0.8 + depthNorm * 0.26;
+        const pillScale =
+          (isCompact ? 0.72 : 0.8) + depthNorm * (isCompact ? 0.2 : 0.26);
         const pillOpacity = 0.34 + depthNorm * 0.66;
 
         el.style.transform = `translate3d(${rawX.toFixed(1)}px, ${rawY.toFixed(1)}px, 0) scale(${pillScale.toFixed(3)})`;
@@ -394,7 +396,7 @@ export function HeroShowcase3D() {
     <div
       ref={stageRef}
       aria-label="Interactive 3D Precision Gyroscope showcase — drag to rotate"
-      className="relative w-full h-[330px] sm:h-[380px] flex items-center justify-center select-none cursor-grab active:cursor-grabbing"
+      className="relative w-full h-[310px] sm:h-[380px] flex items-center justify-center select-none touch-pan-y cursor-grab active:cursor-grabbing"
     >
       {/* Subtle Ambient Radial Glow Behind 3D Gyroscope */}
       <div
@@ -413,7 +415,7 @@ export function HeroShowcase3D() {
             ref={(el) => {
               pillRefs.current[idx] = el;
             }}
-            className="absolute will-change-transform inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/15 bg-[#0A101C]/90 backdrop-blur-md shadow-[0_6px_20px_rgba(0,0,0,0.45)]"
+            className="absolute will-change-transform inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full border border-white/15 bg-[#0A101C]/90 backdrop-blur-md shadow-[0_6px_20px_rgba(0,0,0,0.45)]"
           >
             <span
               aria-hidden="true"
