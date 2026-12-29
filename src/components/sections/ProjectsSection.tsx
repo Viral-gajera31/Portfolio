@@ -30,7 +30,7 @@ function ProjectCard({ project, categoryLabel, accent, dict, index }: ProjectCar
       initial={{ opacity: 0, y: 32, rotateX: 14, rotateY: index % 2 === 0 ? -7 : 7, scale: 0.92 }}
       whileInView={{ opacity: 1, y: 0, rotateX: 0, rotateY: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.96 }}
-      viewport={{ once: false, amount: 0.14 }}
+      viewport={{ once: true, amount: 0.06 }}
       transition={{ duration: 0.65, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
     >
       <SpotlightCard

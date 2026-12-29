@@ -31,7 +31,7 @@ export function SectionHeading({
     <motion.div
       initial={prefersReduced ? false : 'hidden'}
       whileInView="visible"
-      viewport={{ once: false, amount: 0.2 }}
+      viewport={{ once: true, amount: 0.1 }}
       className={`${isCentered ? 'text-center mb-12 md:mb-16' : 'text-left mb-10 md:mb-12'} [perspective:1000px]`}
     >
       <motion.div

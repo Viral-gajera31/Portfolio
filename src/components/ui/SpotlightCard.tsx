@@ -26,6 +26,7 @@ export function SpotlightCard({
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, active: false });
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const el = cardRef.current;
     if (!el) return;
 
@@ -40,20 +41,18 @@ export function SpotlightCard({
       typeof window !== 'undefined' &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
-      const finePointer = window.matchMedia('(pointer: fine)').matches;
-      if (finePointer || e.pointerType === 'touch' || e.pointerType === 'pen') {
-        const nx = (x / Math.max(rect.width, 1) - 0.5) * 2;
-        const ny = (y / Math.max(rect.height, 1) - 0.5) * 2;
-        setTilt({
-          rx: Number((-ny * 6.5).toFixed(2)),
-          ry: Number((nx * 6.5).toFixed(2)),
-          active: true,
-        });
-      }
+      const nx = (x / Math.max(rect.width, 1) - 0.5) * 2;
+      const ny = (y / Math.max(rect.height, 1) - 0.5) * 2;
+      setTilt({
+        rx: Number((-ny * 6.5).toFixed(2)),
+        ry: Number((nx * 6.5).toFixed(2)),
+        active: true,
+      });
     }
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches

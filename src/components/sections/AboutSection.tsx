@@ -99,7 +99,7 @@ export function AboutSection({ dict }: AboutSectionProps) {
         aria-hidden="true"
         initial={prefersReduced ? false : { scaleX: 0, opacity: 0 }}
         whileInView={{ scaleX: 1, opacity: 1 }}
-        viewport={{ once: false, amount: 0.2 }}
+        viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.9, ease: EASE_EXPO }}
         className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 max-w-4xl h-px origin-center bg-gradient-to-r from-transparent via-[#00D4FF]/40 to-transparent"
       />
@@ -119,7 +119,7 @@ export function AboutSection({ dict }: AboutSectionProps) {
           <motion.div
             initial={prefersReduced ? false : 'hidden'}
             whileInView="visible"
-            viewport={{ once: false, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             variants={
               prefersReduced
                 ? undefined
@@ -293,7 +293,7 @@ export function AboutSection({ dict }: AboutSectionProps) {
           <motion.div
             initial={prefersReduced ? false : 'hidden'}
             whileInView="visible"
-            viewport={{ once: false, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             variants={
               prefersReduced
                 ? undefined
@@ -379,7 +379,7 @@ export function AboutSection({ dict }: AboutSectionProps) {
           <motion.div
             initial={prefersReduced ? false : 'hidden'}
             whileInView="visible"
-            viewport={{ once: false, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             variants={
               prefersReduced
                 ? undefined
@@ -441,7 +441,7 @@ export function AboutSection({ dict }: AboutSectionProps) {
           <motion.div
             initial={prefersReduced ? false : 'hidden'}
             whileInView="visible"
-            viewport={{ once: false, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             variants={
               prefersReduced
                 ? undefined
@@ -481,7 +481,7 @@ export function AboutSection({ dict }: AboutSectionProps) {
                         <motion.div
                           initial={prefersReduced ? { width: `${lang.percentage}%` } : { width: 0 }}
                           whileInView={{ width: `${lang.percentage}%` }}
-                          viewport={{ once: false, amount: 0.2 }}
+                          viewport={{ once: true, amount: 0.1 }}
                           transition={{ duration: 0.7, ease: EASE_EXPO }}
                           className="h-full rounded-full"
                           style={{
@@ -501,7 +501,7 @@ export function AboutSection({ dict }: AboutSectionProps) {
           <motion.div
             initial={prefersReduced ? false : 'hidden'}
             whileInView="visible"
-            viewport={{ once: false, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             variants={
               prefersReduced
                 ? undefined

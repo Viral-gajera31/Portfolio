@@ -90,7 +90,7 @@ export function ExperienceSection({ dict }: ExperienceSectionProps) {
                         }
                   }
                   whileInView={{ opacity: 1, y: 0, rotateX: 0, rotateY: 0, scale: 1 }}
-                  viewport={{ once: false, amount: 0.15 }}
+                  viewport={{ once: true, amount: 0.08 }}
                   transition={{ duration: 0.72, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
                   className={`relative pl-10 md:pl-0 md:flex ${isLeftDesktop ? 'md:justify-start' : 'md:justify-end'
                     }`}

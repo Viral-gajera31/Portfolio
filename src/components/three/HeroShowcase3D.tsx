@@ -272,6 +272,12 @@ export function HeroShowcase3D() {
       isDragging = false;
     };
 
+    const onPointerCancel = () => {
+      isDragging = false;
+      targetHoverX = 0;
+      targetHoverY = 0;
+    };
+
     const onResize = () => {
       if (!renderer) return;
       const { w, h } = getSize();
@@ -282,8 +288,10 @@ export function HeroShowcase3D() {
     };
 
     stage.addEventListener('pointerdown', onPointerDown, { passive: true });
+    stage.addEventListener('pointerleave', onPointerCancel, { passive: true });
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onPointerCancel, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
     let rafId = 0;
@@ -368,8 +376,10 @@ export function HeroShowcase3D() {
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       stage.removeEventListener('pointerdown', onPointerDown);
+      stage.removeEventListener('pointerleave', onPointerCancel);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerCancel);
       window.removeEventListener('resize', onResize);
 
       scene.traverse((obj) => {

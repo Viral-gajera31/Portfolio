@@ -156,7 +156,7 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
         <motion.div
           ref={treeRef}
           onViewportEnter={() => setReplayKey((prev) => prev + 1)}
-          viewport={{ once: false, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.12 }}
           className="relative mb-12"
         >
           {/* Dynamic SVG Branch Overlay */}

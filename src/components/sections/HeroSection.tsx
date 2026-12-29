@@ -40,8 +40,17 @@ export function HeroSection({ dict }: HeroSectionProps) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [heroHeight, setHeroHeight] = useState(800);
+  const [isDesktop, setIsDesktop] = useState(false);
   const prefersReduced = useReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const syncDesktop = () => setIsDesktop(mq.matches);
+    syncDesktop();
+    mq.addEventListener('change', syncDesktop);
+    return () => mq.removeEventListener('change', syncDesktop);
+  }, []);
 
   useEffect(() => {
     const el = heroRef.current;
@@ -139,7 +148,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
       {/* Background Layer: Backdrop SVG + Spatial Cyber-Horizon + Radial Aurora */}
       <motion.div
         aria-hidden="true"
-        style={prefersReduced ? undefined : { opacity: bgOpacity, scale: bgScale }}
+        style={prefersReduced || !isDesktop ? undefined : { opacity: bgOpacity, scale: bgScale }}
         className="absolute inset-0 z-0 overflow-hidden will-change-transform"
       >
         <Image
@@ -195,15 +204,15 @@ export function HeroSection({ dict }: HeroSectionProps) {
       {/* Main Content Container */}
       <motion.div
         style={
-          prefersReduced
+          prefersReduced || !isDesktop
             ? undefined
             : {
-              opacity: contentOpacity,
-              y: contentY,
-              scale: contentScale,
-              rotateX: contentRotateX,
-              transformPerspective: 1100,
-            }
+                opacity: contentOpacity,
+                y: contentY,
+                scale: contentScale,
+                rotateX: contentRotateX,
+                transformPerspective: 1100,
+              }
         }
         className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-8 w-full py-8 will-change-transform"
       >
@@ -408,63 +417,76 @@ export function HeroSection({ dict }: HeroSectionProps) {
           >
             <HeroShowcase3D />
 
-            <SpotlightCard
-              enableTilt
-              spotlightColor="rgba(0, 212, 255, 0.14)"
-              className="relative rounded-2xl border border-white/10 bg-[rgba(11,15,22,0.92)] backdrop-blur-xl px-5 py-4 shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
+            <motion.div
+              initial={
+                prefersReduced
+                  ? false
+                  : { opacity: 0, y: 20, scale: 0.96, rotateX: 8 }
+              }
+              whileInView={{ opacity: 1, y: 0, scale: 1, rotateX: 0 }}
+              viewport={{ once: true, amount: 0.18 }}
+              transition={{ duration: 0.7, ease: EASE_EXPO }}
             >
-              {/* Holographic Scanline Sweep on Landing */}
-              {!prefersReduced && (
-                <motion.div
-                  aria-hidden="true"
-                  initial={{ top: '0%', opacity: 0.75 }}
-                  animate={{ top: '100%', opacity: 0 }}
-                  transition={{ duration: 1.5, delay: 0.95, ease: 'easeInOut' }}
-                  className="pointer-events-none absolute left-0 right-0 h-10 z-20 bg-gradient-to-b from-transparent via-[#00D4FF]/15 to-transparent"
-                />
-              )}
+              <SpotlightCard
+                enableTilt
+                spotlightColor="rgba(0, 212, 255, 0.14)"
+                className="relative rounded-2xl border border-white/10 bg-[rgba(11,15,22,0.92)] backdrop-blur-xl px-5 py-4 shadow-[0_16px_48px_rgba(0,0,0,0.45)]"
+              >
+                {/* Holographic Scanline Sweep on View */}
+                {!prefersReduced && (
+                  <motion.div
+                    aria-hidden="true"
+                    initial={{ top: '0%', opacity: 0.75 }}
+                    whileInView={{ top: '100%', opacity: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 1.3, delay: 0.2, ease: 'easeInOut' }}
+                    className="pointer-events-none absolute left-0 right-0 h-10 z-20 bg-gradient-to-b from-transparent via-[#00D4FF]/15 to-transparent"
+                  />
+                )}
 
-              <p className="text-[10px] font-semibold tracking-[0.16em] uppercase text-[#00D4FF] mb-3">
-                {profileConfig.atAGlance.title}
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                {profileConfig.atAGlance.items.map((item, idx) => {
-                  const Icon = glanceIcons[item.icon];
-                  return (
-                    <motion.div
-                      key={item.label}
-                      initial={prefersReduced ? false : { opacity: 0, x: 10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{
-                        duration: 0.6,
-                        delay: 1.05 + idx * 0.12,
-                        ease: EASE_EXPO,
-                      }}
-                      className="flex items-start gap-2.5 group"
-                    >
-                      <div className="w-8 h-8 rounded-lg border border-[#00D4FF]/25 bg-[#00D4FF]/[0.07] flex items-center justify-center shrink-0 text-[#00D4FF] group-hover:border-[#00D4FF]/60 group-hover:shadow-[0_0_12px_rgba(0,212,255,0.25)] transition-all">
-                        <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-[10px] text-[#8892A4] font-medium">
-                          {item.label}
-                        </p>
-                        <p className="text-xs font-medium text-[#F0F6FF] leading-snug">
-                          {item.value}
-                        </p>
-                      </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-
-              <div className="mt-3 pt-2.5 border-t border-white/10">
-                <p className="text-[11px] text-[#8892A4] leading-relaxed">
-                  {profileConfig.atAGlance.footnote}
+                <p className="text-[10px] font-semibold tracking-[0.16em] uppercase text-[#00D4FF] mb-3">
+                  {profileConfig.atAGlance.title}
                 </p>
-              </div>
-            </SpotlightCard>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  {profileConfig.atAGlance.items.map((item, idx) => {
+                    const Icon = glanceIcons[item.icon];
+                    return (
+                      <motion.div
+                        key={item.label}
+                        initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        transition={{
+                          duration: 0.5,
+                          delay: 0.12 + idx * 0.09,
+                          ease: EASE_EXPO,
+                        }}
+                        className="flex items-start gap-2.5 group"
+                      >
+                        <div className="w-8 h-8 rounded-lg border border-[#00D4FF]/25 bg-[#00D4FF]/[0.07] flex items-center justify-center shrink-0 text-[#00D4FF] group-hover:border-[#00D4FF]/60 group-hover:shadow-[0_0_12px_rgba(0,212,255,0.25)] transition-all">
+                          <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-[10px] text-[#8892A4] font-medium">
+                            {item.label}
+                          </p>
+                          <p className="text-xs font-medium text-[#F0F6FF] leading-snug">
+                            {item.value}
+                          </p>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-3 pt-2.5 border-t border-white/10">
+                  <p className="text-[11px] text-[#8892A4] leading-relaxed">
+                    {profileConfig.atAGlance.footnote}
+                  </p>
+                </div>
+              </SpotlightCard>
+            </motion.div>
           </motion.div>
         </div>
       </motion.div>
