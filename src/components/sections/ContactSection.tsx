@@ -3,11 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { z } from 'zod';
 import {
   Clock,
-  Github,
-  Linkedin,
   Loader2,
   Mail,
   MapPin,
@@ -17,36 +14,19 @@ import {
 } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionaries';
 import { profileConfig } from '@/data/profile';
+import {
+  CONTACT_FIELD_MAX,
+  CONTACT_LIMITS,
+  contactSchema,
+  type ContactField,
+} from '@/lib/contact-validation';
 import { SectionHeading } from '@/components/ui/SectionHeading';
+import { SocialIcon } from '@/components/ui/SocialIcon';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
 
 interface ContactSectionProps {
   dict: Dictionary;
 }
-
-const contactSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, 'Name must be at least 2 characters.')
-    .max(100, 'Name must be under 100 characters.'),
-  email: z
-    .string()
-    .trim()
-    .email('Please enter a valid email address.')
-    .max(150, 'Email must be under 150 characters.'),
-  subject: z
-    .string()
-    .trim()
-    .min(3, 'Subject must be at least 3 characters.')
-    .max(160, 'Subject must be under 160 characters.'),
-  message: z
-    .string()
-    .trim()
-    .min(10, 'Message must be at least 10 characters.')
-    .max(3000, 'Message must be under 3000 characters.'),
-  website: z.string().max(0).optional(), // Honeypot must stay empty
-});
 
 const FIELD_LABELS: Record<string, string> = {
   name: 'Name',
@@ -66,8 +46,9 @@ export function ContactSection({ dict }: ContactSectionProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleFieldChange = (field: 'name' | 'email' | 'subject' | 'message', value: string) => {
-    setFormState((s) => ({ ...s, [field]: value }));
+  const handleFieldChange = (field: ContactField, value: string) => {
+    const cappedValue = value.slice(0, CONTACT_FIELD_MAX[field]);
+    setFormState((s) => ({ ...s, [field]: cappedValue }));
     if (errors[field]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -191,32 +172,8 @@ export function ContactSection({ dict }: ContactSectionProps) {
               </div>
             </SpotlightCard>
 
-            {/* Social Profiles */}
-            <div className="pt-2">
-              <p className="text-xs text-[#8892A4] mb-2.5">{dict.contact.profilesLabel}</p>
-              <div className="flex items-center gap-2.5">
-                {profileConfig.socials
-                  .filter((s) => s.id !== 'email')
-                  .map((social) => {
-                    const Icon = social.id === 'github' ? Github : Linkedin;
-                    return (
-                      <a
-                        key={social.id}
-                        href={social.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={social.label}
-                        className="w-10 h-10 rounded-xl border border-white/10 bg-[#0D1117]/80 flex items-center justify-center text-[#8892A4] hover:text-[#00D4FF] hover:border-[#00D4FF]/40 transition-colors"
-                      >
-                        <Icon className="w-4 h-4" aria-hidden="true" />
-                      </a>
-                    );
-                  })}
-              </div>
-            </div>
-
             {/* Availability Notice Card */}
-            <div className="rounded-2xl border border-[#10B981]/25 bg-[#10B981]/[0.04] p-5 mt-3">
+            <div className="rounded-2xl border border-[#10B981]/25 bg-[#10B981]/[0.04] p-5">
               <p className="flex items-center gap-2 text-xs font-semibold text-[#10B981] mb-2">
                 <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{dict.contact.availabilityLabel}</span>
@@ -224,6 +181,27 @@ export function ContactSection({ dict }: ContactSectionProps) {
               <p className="text-xs text-white/75 leading-relaxed">
                 {profileConfig.contact.availabilityNote}
               </p>
+            </div>
+
+            {/* Social Profiles */}
+            <div className="pt-1">
+              <p className="text-xs text-[#8892A4] mb-2.5">{dict.contact.profilesLabel}</p>
+              <div className="flex items-center gap-2.5">
+                {profileConfig.socials
+                  .filter((s) => s.id !== 'email')
+                  .map((social) => (
+                    <a
+                      key={social.id}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.label}
+                      className="w-10 h-10 rounded-xl border border-white/10 bg-[#0D1117]/80 flex items-center justify-center text-[#8892A4] hover:text-[#00D4FF] hover:border-[#00D4FF]/40 transition-colors"
+                    >
+                      <SocialIcon id={social.id} />
+                    </a>
+                  ))}
+              </div>
             </div>
           </div>
 
@@ -256,6 +234,7 @@ export function ContactSection({ dict }: ContactSectionProps) {
                     id="contact-name"
                     name="name"
                     type="text"
+                    maxLength={CONTACT_LIMITS.nameMax}
                     required
                     placeholder={dict.contact.form.namePlaceholder}
                     value={formState.name}
@@ -284,6 +263,7 @@ export function ContactSection({ dict }: ContactSectionProps) {
                     id="contact-email"
                     name="email"
                     type="email"
+                    maxLength={CONTACT_LIMITS.emailMax}
                     required
                     placeholder={dict.contact.form.emailPlaceholder}
                     value={formState.email}
@@ -303,16 +283,22 @@ export function ContactSection({ dict }: ContactSectionProps) {
               </div>
 
               <div>
-                <label
-                  htmlFor="contact-subject"
-                  className="block text-xs font-medium text-[#D1D9E6] mb-1.5"
-                >
-                  {dict.contact.form.subjectLabel}
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label
+                    htmlFor="contact-subject"
+                    className="block text-xs font-medium text-[#D1D9E6]"
+                  >
+                    {dict.contact.form.subjectLabel}
+                  </label>
+                  <span className="text-[11px] font-mono tabular-nums text-[#8892A4]">
+                    {formState.subject.length} / {CONTACT_LIMITS.subjectMax}
+                  </span>
+                </div>
                 <input
                   id="contact-subject"
                   name="subject"
                   type="text"
+                  maxLength={CONTACT_LIMITS.subjectMax}
                   required
                   placeholder={dict.contact.form.subjectPlaceholder}
                   value={formState.subject}
@@ -331,23 +317,29 @@ export function ContactSection({ dict }: ContactSectionProps) {
               </div>
 
               <div>
-                <label
-                  htmlFor="contact-message"
-                  className="block text-xs font-medium text-[#D1D9E6] mb-1.5"
-                >
-                  {dict.contact.form.messageLabel}
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-xs font-medium text-[#D1D9E6]"
+                  >
+                    {dict.contact.form.messageLabel}
+                  </label>
+                  <span className="text-[11px] font-mono tabular-nums text-[#8892A4]">
+                    {formState.message.length} / {CONTACT_LIMITS.messageMaxChars}
+                  </span>
+                </div>
                 <textarea
                   id="contact-message"
                   name="message"
                   rows={5}
+                  maxLength={CONTACT_LIMITS.messageMaxChars}
                   required
                   placeholder={dict.contact.form.messagePlaceholder}
                   value={formState.message}
                   onChange={(e) => handleFieldChange('message', e.target.value)}
                   aria-invalid={Boolean(errors.message)}
                   aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                  className={`w-full rounded-xl border bg-[#080B12]/70 px-4 py-3 text-sm text-[#F0F6FF] placeholder:text-[#8892A4]/60 focus:outline-none focus:ring-2 focus:ring-[#00D4FF]/50 transition-colors resize-y ${
+                  className={`w-full h-36 max-h-36 overflow-y-auto overscroll-contain resize-none [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.2)_transparent] rounded-xl border bg-[#080B12]/70 px-4 py-3 text-sm text-[#F0F6FF] placeholder:text-[#8892A4]/60 focus:outline-none focus:ring-2 focus:ring-[#00D4FF]/50 transition-colors ${
                     errors.message ? 'border-rose-500/70' : 'border-white/10 focus:border-[#00D4FF]/50'
                   }`}
                 />

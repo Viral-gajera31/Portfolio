@@ -1,15 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { Resend } from 'resend';
-import { z } from 'zod';
-
-const contactRequestSchema = z.object({
-  name: z.string().trim().min(2, 'Name must be at least 2 characters.').max(100),
-  email: z.string().trim().email('Please enter a valid email address.').max(150),
-  subject: z.string().trim().min(3, 'Subject must be at least 3 characters.').max(160),
-  message: z.string().trim().min(10, 'Message must be at least 10 characters.').max(3000),
-  website: z.string().optional(),
-});
+import { contactSchema } from '@/lib/contact-validation';
 
 // Simple sliding-window in-memory rate limiter (5 requests per 15 minutes per IP)
 const RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -52,7 +44,19 @@ export async function POST(req: NextRequest) {
     }
 
     const body: unknown = await req.json();
-    const parsed = contactRequestSchema.safeParse(body);
+
+    // Honeypot triggered: silently accept without sending email
+    if (
+      typeof body === 'object' &&
+      body !== null &&
+      'website' in body &&
+      typeof body.website === 'string' &&
+      body.website.trim().length > 0
+    ) {
+      return NextResponse.json({ ok: true });
+    }
+
+    const parsed = contactSchema.safeParse(body);
 
     if (!parsed.success) {
       const firstIssue = parsed.error.issues[0];
@@ -60,11 +64,6 @@ export async function POST(req: NextRequest) {
         { ok: false, error: firstIssue?.message || 'Invalid input fields provided.' },
         { status: 400 }
       );
-    }
-
-    // Honeypot triggered: silently accept without sending email
-    if (parsed.data.website && parsed.data.website.trim().length > 0) {
-      return NextResponse.json({ ok: true });
     }
 
     const { name, email, subject, message } = parsed.data;

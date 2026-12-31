@@ -50,7 +50,7 @@ export const profileConfig: ProfileConfig = {
     ],
     stats: [
       { value: '3', label: 'Academic projects' },
-      { value: '10', label: 'Tech & dev tools' },
+      { value: '30+', label: 'Tech & dev tools' },
       { value: '3', label: 'Languages spoken' },
       { value: 'Open', label: 'To internships & IT roles' },
     ],
@@ -81,7 +81,7 @@ export const profileConfig: ProfileConfig = {
   },
   assets: {
     heroBackground: '/images/hero-placeholder.svg',
-    avatarImage: '/images/avatar-placeholder.svg',
+    avatarImage: '/images/viral-avatar-poster.jpg',
     cvPdfPath: '/Viral-Gajera-CV.pdf',
     cvFileName: 'Viral-Gajera-CV.pdf',
   },
@@ -98,6 +98,13 @@ export const profileConfig: ProfileConfig = {
       label: 'LinkedIn',
       href: 'https://www.linkedin.com/in/viral-gajera-88aa93341/',
       handle: 'viral-gajera',
+      isPlaceholder: false,
+    },
+    {
+      id: 'instagram',
+      label: 'Instagram',
+      href: 'https://www.instagram.com/virl_gajera/',
+      handle: '@virl_gajera',
       isPlaceholder: false,
     },
     {

@@ -50,7 +50,16 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
   );
   const [replayKey, setReplayKey] = useState(0);
   const [geometry, setGeometry] = useState<BranchGeometry | null>(null);
+  const [isCompactTabs, setIsCompactTabs] = useState(false);
   const prefersReduced = useReducedMotion();
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const syncCompact = () => setIsCompactTabs(mq.matches);
+    syncCompact();
+    mq.addEventListener('change', syncCompact);
+    return () => mq.removeEventListener('change', syncCompact);
+  }, []);
 
   const treeRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -101,7 +110,7 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
     pillRefs.current = pillRefs.current.slice(0, activeCategory.items.length);
     const raf = window.requestAnimationFrame(computeBranches);
     return () => window.cancelAnimationFrame(raf);
-  }, [computeBranches, activeCategory, replayKey]);
+  }, [computeBranches, activeCategory, replayKey, isCompactTabs]);
 
   useEffect(() => {
     const container = treeRef.current;
@@ -119,6 +128,45 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
       setActiveId(id);
       setReplayKey((prev) => prev + 1);
     }
+  };
+
+  const topRowCategories =
+    isCompactTabs && activeCategory
+      ? skillsConfig.categories.filter((cat) => cat.id !== activeCategory.id)
+      : skillsConfig.categories;
+
+  const renderTabButton = (cat: (typeof skillsConfig.categories)[number]) => {
+    const Icon = CATEGORY_ICONS[cat.icon];
+    const isSelected = activeCategory ? cat.id === activeCategory.id : false;
+    const style = ACCENT_STYLES[cat.accent];
+    return (
+      <button
+        key={cat.id}
+        ref={(el) => {
+          tabRefs.current[cat.id] = el;
+        }}
+        role="tab"
+        type="button"
+        aria-selected={isSelected}
+        onClick={() => handleSelectCategory(cat.id)}
+        className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors duration-200 ${
+          isSelected ? style.text : 'text-[#8892A4] hover:text-[#F0F6FF]'
+        }`}
+      >
+        {isSelected && (
+          <motion.span
+            layoutId="skillTabPill"
+            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+            className={`absolute inset-0 rounded-xl border ${style.border} ${style.bg} ${style.glow}`}
+          />
+        )}
+        {!isSelected && (
+          <span className="absolute inset-0 rounded-xl border border-white/10 bg-[#0D1117]/95 hover:border-white/20" />
+        )}
+        <Icon className="relative z-10 w-4 h-4" aria-hidden="true" />
+        <span className="relative z-10">{cat.label}</span>
+      </button>
+    );
   };
 
   return (
@@ -243,45 +291,21 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
             </svg>
           )}
 
-          {/* Category Filter Tabs with Sliding layoutId Pill */}
+          {/* Category Filter Tabs: On compact/mobile viewports, unselected options stay in order on top while the active category moves below as the branch root */}
           <div
             role="tablist"
             aria-label="Skill categories"
-            className="relative z-10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
+            className="relative z-10 flex flex-col items-center gap-3"
           >
-            {skillsConfig.categories.map((cat) => {
-              const Icon = CATEGORY_ICONS[cat.icon];
-              const isSelected = activeCategory ? cat.id === activeCategory.id : false;
-              const style = ACCENT_STYLES[cat.accent];
-              return (
-                <button
-                  key={cat.id}
-                  ref={(el) => {
-                    tabRefs.current[cat.id] = el;
-                  }}
-                  role="tab"
-                  type="button"
-                  aria-selected={isSelected}
-                  onClick={() => handleSelectCategory(cat.id)}
-                  className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors duration-200 ${
-                    isSelected ? style.text : 'text-[#8892A4] hover:text-[#F0F6FF]'
-                  }`}
-                >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="skillTabPill"
-                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-                      className={`absolute inset-0 rounded-xl border ${style.border} ${style.bg} ${style.glow}`}
-                    />
-                  )}
-                  {!isSelected && (
-                    <span className="absolute inset-0 rounded-xl border border-white/10 bg-[#0D1117]/95 hover:border-white/20" />
-                  )}
-                  <Icon className="relative z-10 w-4 h-4" aria-hidden="true" />
-                  <span className="relative z-10">{cat.label}</span>
-                </button>
-              );
-            })}
+            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+              {topRowCategories.map((cat) => renderTabButton(cat))}
+            </div>
+
+            {isCompactTabs && activeCategory && (
+              <div className="flex items-center justify-center pt-1">
+                {renderTabButton(activeCategory)}
+              </div>
+            )}
           </div>
 
           {/* Collapsible Active Category Child Skill Badges */}
@@ -298,7 +322,7 @@ export function SkillsSection({ dict }: SkillsSectionProps) {
                 <div
                   key={`panel-${activeCategory.id}-${replayKey}`}
                   role="tabpanel"
-                  className="relative z-10 pt-14 sm:pt-16 pb-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4 max-w-4xl mx-auto [perspective:1000px]"
+                  className="relative z-10 pt-12 sm:pt-16 pb-2 flex flex-wrap items-center justify-center gap-3 sm:gap-4 max-w-4xl mx-auto [perspective:1000px]"
                 >
                   {activeCategory.items.map((item, idx) => (
                     <span

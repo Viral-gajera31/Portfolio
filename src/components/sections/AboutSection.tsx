@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useRef } from 'react';
-import Image from 'next/image';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   Briefcase,
@@ -78,14 +77,14 @@ export function AboutSection({ dict }: AboutSectionProps) {
     <section
       ref={sectionRef}
       id="about"
-      className="relative z-10 pt-24 pb-16 md:pt-28 md:pb-24 px-4 md:px-8 lg:px-16 overflow-clip bg-oled-noise"
+      className="relative z-10 pt-24 pb-16 md:pt-28 md:pb-24 px-4 md:px-8 lg:px-16 overflow-clip"
     >
       {/* Scroll-Linked Ambient Cyber Glows */}
       {!prefersReduced && (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <motion.div
             style={{ y: auraTopY }}
-            className="absolute top-12 -left-24 w-80 h-80 rounded-full bg-[#00D4FF]/[0.05] blur-[110px]"
+            className="absolute top-28 -left-24 w-80 h-80 rounded-full bg-[#00D4FF]/[0.05] blur-[110px]"
           />
           <motion.div
             style={{ y: auraBottomY }}
@@ -93,16 +92,6 @@ export function AboutSection({ dict }: AboutSectionProps) {
           />
         </div>
       )}
-
-      {/* Animated Top Section Separator Beam */}
-      <motion.div
-        aria-hidden="true"
-        initial={prefersReduced ? false : { scaleX: 0, opacity: 0 }}
-        whileInView={{ scaleX: 1, opacity: 1 }}
-        viewport={{ once: true, amount: 0.1 }}
-        transition={{ duration: 0.9, ease: EASE_EXPO }}
-        className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 max-w-4xl h-px origin-center bg-gradient-to-r from-transparent via-[#00D4FF]/40 to-transparent"
-      />
 
       <div className="relative z-10 max-w-7xl mx-auto">
         <SectionHeading
@@ -115,178 +104,59 @@ export function AboutSection({ dict }: AboutSectionProps) {
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch [perspective:1400px]">
-          {/* Row 1 Left (5 cols): Framed Profile Showcase Card */}
-          <motion.div
-            initial={prefersReduced ? false : 'hidden'}
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.08 }}
-            variants={
-              prefersReduced
-                ? undefined
-                : {
-                    hidden: { opacity: 0, y: 24, rotateY: 16, rotateX: 10, scale: 0.92 },
-                    visible: {
-                      opacity: 1,
-                      y: 0,
-                      rotateY: 0,
-                      rotateX: 0,
-                      scale: 1,
-                      transition: { duration: 0.85, ease: EASE_EXPO },
-                    },
-                  }
-            }
-            className="lg:col-span-5 h-full"
-          >
-            <SpotlightCard
-              enableTilt
-              spotlightColor="rgba(0, 212, 255, 0.14)"
-              className="glass-card h-full flex flex-col justify-center rounded-2xl border border-white/10 p-6 sm:p-7 text-center hover:border-[#00D4FF]/35 transition-colors duration-300"
-            >
-                {/* Circular Portrait with Portal Iris Reveal & Orbital Halo */}
-                <div className="group relative mx-auto mb-5 w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center [transform:translateZ(26px)]">
-                  {/* One-time Cyan Scanner Pulse on Scroll Enter */}
-                  {!prefersReduced && (
-                    <motion.div
-                      aria-hidden="true"
-                      variants={{
-                        hidden: { scale: 0.78, opacity: 0 },
-                        visible: {
-                          scale: [0.82, 1.24],
-                          opacity: [0, 0.65, 0],
-                          transition: { duration: 1.15, delay: 0.15, ease: EASE_EXPO },
-                        },
-                      }}
-                      className="absolute inset-1 rounded-full border border-[#00D4FF]/60 shadow-[0_0_30px_rgba(0,212,255,0.35)]"
-                    />
-                  )}
-
-                  <motion.div
-                    aria-hidden="true"
-                    variants={
-                      prefersReduced
-                        ? undefined
-                        : {
-                            hidden: { scale: 0.65, rotate: -35, opacity: 0 },
-                            visible: {
-                              scale: 1,
-                              rotate: 0,
-                              opacity: 1,
-                              transition: { duration: 0.95, ease: EASE_EXPO },
-                            },
-                          }
-                    }
-                    className="absolute inset-0"
-                  >
-                    <div className="w-full h-full rounded-full border border-dashed border-[#00D4FF]/35 animate-orbit-spin" />
-                  </motion.div>
-
-                  <motion.div
-                    variants={
-                      prefersReduced
-                        ? undefined
-                        : {
-                            hidden: { scale: 0.78, rotate: -10, opacity: 0, filter: 'blur(10px)' },
-                            visible: {
-                              scale: 1,
-                              rotate: 0,
-                              opacity: 1,
-                              filter: 'blur(0px)',
-                              transition: { duration: 0.9, delay: 0.08, ease: EASE_EXPO },
-                            },
-                          }
-                    }
-                    className="relative w-36 h-36 sm:w-40 sm:h-40 rounded-full p-[3px] bg-[conic-gradient(from_0deg,#00D4FF,#38BDF8,#6366F1,#00D4FF)] shadow-[0_0_32px_rgba(0,212,255,0.28)] group-hover:shadow-[0_0_44px_rgba(0,212,255,0.42)] transition-shadow duration-500"
-                  >
-                    <div className="relative w-full h-full rounded-full overflow-hidden bg-[#0D1117]">
-                      <Image
-                        src={profileConfig.assets.avatarImage}
-                        alt={`${profileConfig.fullName} portrait placeholder`}
-                        fill
-                        sizes="160px"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                  </motion.div>
-                </div>
-
-                <motion.div
-                  variants={
-                    prefersReduced
-                      ? undefined
-                      : {
-                          hidden: { opacity: 0, y: 12, filter: 'blur(6px)' },
-                          visible: {
-                            opacity: 1,
-                            y: 0,
-                            filter: 'blur(0px)',
-                            transition: { duration: 0.7, delay: 0.2, ease: EASE_EXPO },
-                          },
-                        }
-                  }
-                >
-                  <h3 className="font-heading text-xl font-bold text-[#F0F6FF]">
-                    {profileConfig.fullName}
-                  </h3>
-                  <p className="text-xs sm:text-sm font-medium text-[#00D4FF] mt-1.5">
-                    {profileConfig.about.designation}
-                  </p>
-                </motion.div>
-              </SpotlightCard>
-            </motion.div>
-
-          {/* Row 1 Right (7 cols): Intro Editorial Panel with Glowing Cyber Rail */}
+          {/* Row 1 Full Width (12 cols): Borderless Intro Editorial Flow with Glowing Cyber Rail */}
           <motion.div
             initial={prefersReduced ? false : 'hidden'}
             whileInView="visible"
             viewport={{ once: true, amount: 0.12 }}
-            className="glass-card lg:col-span-7 h-full flex flex-col justify-center rounded-2xl border border-white/[0.08] p-6 sm:p-7"
+            className="lg:col-span-12 py-2 sm:py-3 mb-2"
           >
-              <div className="relative pl-4 sm:pl-5 space-y-4 text-[15px] sm:text-base text-white/80 leading-relaxed">
-                <motion.span
-                  aria-hidden="true"
+            <div className="relative pl-5 sm:pl-6 space-y-4 text-[15px] sm:text-base text-white/80 leading-relaxed max-w-4xl">
+              <motion.span
+                aria-hidden="true"
+                variants={
+                  prefersReduced
+                    ? undefined
+                    : {
+                      hidden: { scaleY: 0, opacity: 0 },
+                      visible: {
+                        scaleY: 1,
+                        opacity: 1,
+                        transition: { duration: 0.9, ease: EASE_EXPO },
+                      },
+                    }
+                }
+                className="absolute left-0 top-1 bottom-1 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#00D4FF] via-[#38BDF8]/65 to-[#6366F1]/30 shadow-[0_0_12px_rgba(0,212,255,0.4)]"
+              />
+              {profileConfig.about.paragraphs.map((paragraph, idx) => (
+                <motion.p
+                  key={idx}
+                  className={
+                    idx === 0 || idx === profileConfig.about.paragraphs.length - 1
+                      ? 'text-[#F0F6FF]/95 font-medium'
+                      : undefined
+                  }
                   variants={
                     prefersReduced
                       ? undefined
                       : {
-                          hidden: { scaleY: 0, opacity: 0 },
-                          visible: {
-                            scaleY: 1,
-                            opacity: 1,
-                            transition: { duration: 0.9, ease: EASE_EXPO },
+                        hidden: { opacity: 0, y: 12 },
+                        visible: {
+                          opacity: 1,
+                          y: 0,
+                          transition: {
+                            duration: 0.5,
+                            delay: 0.04 + idx * 0.07,
+                            ease: EASE_EXPO,
                           },
-                        }
+                        },
+                      }
                   }
-                  className="absolute left-0 top-1 bottom-1 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#00D4FF] via-[#38BDF8]/65 to-[#6366F1]/30 shadow-[0_0_12px_rgba(0,212,255,0.4)]"
-                />
-                {profileConfig.about.paragraphs.map((paragraph, idx) => (
-                  <motion.p
-                    key={idx}
-                    className={
-                      idx === 0 || idx === profileConfig.about.paragraphs.length - 1
-                        ? 'text-[#F0F6FF]/95 font-medium'
-                        : undefined
-                    }
-                    variants={
-                      prefersReduced
-                        ? undefined
-                        : {
-                            hidden: { opacity: 0, y: 12 },
-                            visible: {
-                              opacity: 1,
-                              y: 0,
-                              transition: {
-                                duration: 0.5,
-                                delay: 0.04 + idx * 0.07,
-                                ease: EASE_EXPO,
-                              },
-                            },
-                          }
-                    }
-                  >
-                    {paragraph}
-                  </motion.p>
-                ))}
-              </div>
+                >
+                  {paragraph}
+                </motion.p>
+              ))}
+            </div>
           </motion.div>
 
           {/* Row 2 Left (5 cols): Quick Facts Card in Balanced 2-Col Subgrid */}
@@ -298,16 +168,16 @@ export function AboutSection({ dict }: AboutSectionProps) {
               prefersReduced
                 ? undefined
                 : {
-                    hidden: { opacity: 0, y: 24, rotateY: 14, rotateX: 10, scale: 0.92 },
-                    visible: {
-                      opacity: 1,
-                      y: 0,
-                      rotateY: 0,
-                      rotateX: 0,
-                      scale: 1,
-                      transition: { duration: 0.85, delay: 0.08, ease: EASE_EXPO },
-                    },
-                  }
+                  hidden: { opacity: 0, y: 24, rotateY: 14, rotateX: 10, scale: 0.92 },
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    rotateY: 0,
+                    rotateX: 0,
+                    scale: 1,
+                    transition: { duration: 0.85, delay: 0.08, ease: EASE_EXPO },
+                  },
+                }
             }
             className="lg:col-span-5 h-full"
           >
@@ -329,18 +199,18 @@ export function AboutSection({ dict }: AboutSectionProps) {
                         prefersReduced
                           ? undefined
                           : {
-                              hidden: { opacity: 0, y: 12, filter: 'blur(4px)' },
-                              visible: {
-                                opacity: 1,
-                                y: 0,
-                                filter: 'blur(0px)',
-                                transition: {
-                                  duration: 0.6,
-                                  delay: 0.18 + idx * 0.08,
-                                  ease: EASE_EXPO,
-                                },
+                            hidden: { opacity: 0, y: 12, filter: 'blur(4px)' },
+                            visible: {
+                              opacity: 1,
+                              y: 0,
+                              filter: 'blur(0px)',
+                              transition: {
+                                duration: 0.6,
+                                delay: 0.18 + idx * 0.08,
+                                ease: EASE_EXPO,
                               },
-                            }
+                            },
+                          }
                       }
                       className="group/fact flex items-center gap-3.5 min-w-0"
                     >
@@ -360,9 +230,8 @@ export function AboutSection({ dict }: AboutSectionProps) {
                           </a>
                         ) : (
                           <p
-                            className={`text-xs leading-snug font-medium text-[#F0F6FF] ${
-                              fact.truncate ? 'truncate' : ''
-                            }`}
+                            className={`text-xs leading-snug font-medium text-[#F0F6FF] ${fact.truncate ? 'truncate' : ''
+                              }`}
                           >
                             {fact.value}
                           </p>
@@ -384,17 +253,17 @@ export function AboutSection({ dict }: AboutSectionProps) {
               prefersReduced
                 ? undefined
                 : {
-                    hidden: { opacity: 0, x: 24, y: 18, rotateY: -14, rotateX: 10, scale: 0.92 },
-                    visible: {
-                      opacity: 1,
-                      x: 0,
-                      y: 0,
-                      rotateY: 0,
-                      rotateX: 0,
-                      scale: 1,
-                      transition: { duration: 0.85, ease: EASE_EXPO },
-                    },
-                  }
+                  hidden: { opacity: 0, x: 24, y: 18, rotateY: -14, rotateX: 10, scale: 0.92 },
+                  visible: {
+                    opacity: 1,
+                    x: 0,
+                    y: 0,
+                    rotateY: 0,
+                    rotateX: 0,
+                    scale: 1,
+                    transition: { duration: 0.85, ease: EASE_EXPO },
+                  },
+                }
             }
             className="lg:col-span-7 h-full"
           >
@@ -415,17 +284,17 @@ export function AboutSection({ dict }: AboutSectionProps) {
                       prefersReduced
                         ? undefined
                         : {
-                            hidden: { opacity: 0, x: 14 },
-                            visible: {
-                              opacity: 1,
-                              x: 0,
-                              transition: {
-                                duration: 0.6,
-                                delay: 0.16 + idx * 0.09,
-                                ease: EASE_EXPO,
-                              },
+                          hidden: { opacity: 0, x: 14 },
+                          visible: {
+                            opacity: 1,
+                            x: 0,
+                            transition: {
+                              duration: 0.6,
+                              delay: 0.16 + idx * 0.09,
+                              ease: EASE_EXPO,
                             },
-                          }
+                          },
+                        }
                     }
                     className="flex items-start gap-2.5"
                   >
@@ -446,16 +315,16 @@ export function AboutSection({ dict }: AboutSectionProps) {
               prefersReduced
                 ? undefined
                 : {
-                    hidden: { opacity: 0, y: 22, rotateY: 12, rotateX: 12, scale: 0.92 },
-                    visible: {
-                      opacity: 1,
-                      y: 0,
-                      rotateY: 0,
-                      rotateX: 0,
-                      scale: 1,
-                      transition: { duration: 0.78, ease: EASE_EXPO },
-                    },
-                  }
+                  hidden: { opacity: 0, y: 22, rotateY: 12, rotateX: 12, scale: 0.92 },
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    rotateY: 0,
+                    rotateX: 0,
+                    scale: 1,
+                    transition: { duration: 0.78, ease: EASE_EXPO },
+                  },
+                }
             }
             className="lg:col-span-5 h-full"
           >
@@ -506,16 +375,16 @@ export function AboutSection({ dict }: AboutSectionProps) {
               prefersReduced
                 ? undefined
                 : {
-                    hidden: { opacity: 0, y: 22, rotateY: -12, rotateX: 12, scale: 0.92 },
-                    visible: {
-                      opacity: 1,
-                      y: 0,
-                      rotateY: 0,
-                      rotateX: 0,
-                      scale: 1,
-                      transition: { duration: 0.78, delay: 0.08, ease: EASE_EXPO },
-                    },
-                  }
+                  hidden: { opacity: 0, y: 22, rotateY: -12, rotateX: 12, scale: 0.92 },
+                  visible: {
+                    opacity: 1,
+                    y: 0,
+                    rotateY: 0,
+                    rotateX: 0,
+                    scale: 1,
+                    transition: { duration: 0.78, delay: 0.08, ease: EASE_EXPO },
+                  },
+                }
             }
             className="lg:col-span-7 h-full"
           >
@@ -536,18 +405,18 @@ export function AboutSection({ dict }: AboutSectionProps) {
                       prefersReduced
                         ? undefined
                         : {
-                            hidden: { opacity: 0, y: 10, scale: 0.9 },
-                            visible: {
-                              opacity: 1,
-                              y: 0,
-                              scale: 1,
-                              transition: {
-                                duration: 0.5,
-                                delay: 0.14 + idx * 0.06,
-                                ease: EASE_EXPO,
-                              },
+                          hidden: { opacity: 0, y: 10, scale: 0.9 },
+                          visible: {
+                            opacity: 1,
+                            y: 0,
+                            scale: 1,
+                            transition: {
+                              duration: 0.5,
+                              delay: 0.14 + idx * 0.06,
+                              ease: EASE_EXPO,
                             },
-                          }
+                          },
+                        }
                     }
                     className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-[#00D4FF]/20 bg-[#00D4FF]/[0.05] text-xs font-medium text-[#D1D9E6] hover:border-[#00D4FF]/50 hover:bg-[#00D4FF]/[0.1] hover:-translate-y-0.5 transition-all duration-200"
                   >

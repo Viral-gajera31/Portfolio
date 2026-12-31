@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { toast } from 'sonner';
@@ -12,20 +11,14 @@ import {
   Code2,
   Copy,
   Download,
-  Github,
   GraduationCap,
-  Linkedin,
-  Mail,
   MapPin,
 } from 'lucide-react';
 import type { Dictionary } from '@/i18n/dictionaries';
 import { profileConfig } from '@/data/profile';
 import { SpotlightCard } from '@/components/ui/SpotlightCard';
-
-const HeroShowcase3D = dynamic(
-  () => import('@/components/three/HeroShowcase3D').then((m) => m.HeroShowcase3D),
-  { ssr: false }
-);
+import { ProfileAvatar3D } from '@/components/ui/ProfileAvatar3D';
+import { SocialIcon } from '@/components/ui/SocialIcon';
 
 interface HeroSectionProps {
   dict: Dictionary;
@@ -106,9 +99,9 @@ export function HeroSection({ dict }: HeroSectionProps) {
     return () => window.clearTimeout(timer);
   }, [displayText, isDeleting, roleIndex, roles]);
 
-  const scrollToProjects = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const scrollToSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
-    const target = document.getElementById('projects');
+    const target = document.getElementById(id);
     if (!target) return;
     const lenis = (window as unknown as { lenis?: { scrollTo: (el: HTMLElement, opts?: { offset?: number }) => void } }).lenis;
     if (lenis) {
@@ -149,7 +142,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
       <motion.div
         aria-hidden="true"
         style={prefersReduced || !isDesktop ? undefined : { opacity: bgOpacity, scale: bgScale }}
-        className="absolute inset-0 z-0 overflow-hidden will-change-transform"
+        className="absolute inset-0 z-0 overflow-hidden will-change-transform [mask-image:linear-gradient(to_bottom,black_0%,black_78%,transparent_100%)]"
       >
         <Image
           src={profileConfig.assets.heroBackground}
@@ -207,12 +200,12 @@ export function HeroSection({ dict }: HeroSectionProps) {
           prefersReduced || !isDesktop
             ? undefined
             : {
-                opacity: contentOpacity,
-                y: contentY,
-                scale: contentScale,
-                rotateX: contentRotateX,
-                transformPerspective: 1100,
-              }
+              opacity: contentOpacity,
+              y: contentY,
+              scale: contentScale,
+              rotateX: contentRotateX,
+              transformPerspective: 1100,
+            }
         }
         className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-8 w-full py-8 will-change-transform"
       >
@@ -335,7 +328,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
             >
               <motion.a
                 href="#projects"
-                onClick={scrollToProjects}
+                onClick={(e) => scrollToSection(e, 'projects')}
                 whileHover={prefersReduced ? undefined : { scale: 1.04, y: -3, rotateX: 8 }}
                 whileTap={prefersReduced ? undefined : { scale: 0.95, y: 1, rotateX: -6 }}
                 transition={{ type: 'spring', stiffness: 420, damping: 24 }}
@@ -365,26 +358,18 @@ export function HeroSection({ dict }: HeroSectionProps) {
               transition={{ duration: 0.7, delay: 1.82, ease: EASE_EXPO }}
               className="flex flex-wrap items-center gap-3"
             >
-              {profileConfig.socials.map((social) => {
-                const Icon =
-                  social.id === 'github'
-                    ? Github
-                    : social.id === 'linkedin'
-                      ? Linkedin
-                      : Mail;
-                return (
-                  <a
-                    key={social.id}
-                    href={social.href}
-                    target={social.id === 'email' ? undefined : '_blank'}
-                    rel={social.id === 'email' ? undefined : 'noopener noreferrer'}
-                    aria-label={social.label}
-                    className="w-10 h-10 rounded-xl border border-white/10 bg-[#0D1117]/80 flex items-center justify-center text-[#8892A4] hover:text-[#00D4FF] hover:border-[#00D4FF]/45 hover:-translate-y-0.5 hover:shadow-[0_0_14px_rgba(0,212,255,0.22)] transition-all duration-200"
-                  >
-                    <Icon className="w-4 h-4" aria-hidden="true" />
-                  </a>
-                );
-              })}
+              {profileConfig.socials.map((social) => (
+                <a
+                  key={social.id}
+                  href={social.href}
+                  target={social.id === 'email' ? undefined : '_blank'}
+                  rel={social.id === 'email' ? undefined : 'noopener noreferrer'}
+                  aria-label={social.label}
+                  className="w-10 h-10 rounded-xl border border-white/10 bg-[#0D1117]/80 flex items-center justify-center text-[#8892A4] hover:text-[#00D4FF] hover:border-[#00D4FF]/45 hover:-translate-y-0.5 hover:shadow-[0_0_14px_rgba(0,212,255,0.22)] transition-all duration-200"
+                >
+                  <SocialIcon id={social.id} />
+                </a>
+              ))}
 
               <span aria-hidden="true" className="hidden sm:block h-px w-8 bg-white/15 ml-1" />
 
@@ -404,7 +389,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
             </motion.div>
           </div>
 
-          {/* Right Hero Column: Interactive 3D Poly-Hex Cluster + Compact AT A GLANCE */}
+          {/* Right Hero Column: Enlarged 3D Video Avatar Circle + Designation + Compact AT A GLANCE */}
           <motion.div
             initial={
               prefersReduced
@@ -413,9 +398,15 @@ export function HeroSection({ dict }: HeroSectionProps) {
             }
             animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 1.05, delay: 0.55, ease: EASE_EXPO }}
-            className="lg:col-span-6 flex flex-col gap-3 [perspective:1200px]"
+            className="lg:col-span-6 flex flex-col gap-5 [perspective:1200px]"
           >
-            <HeroShowcase3D />
+            <div className="flex flex-col items-center">
+              <ProfileAvatar3D
+                src={profileConfig.assets.avatarImage}
+                name={profileConfig.fullName}
+                size="hero"
+              />
+            </div>
 
             <motion.div
               initial={
@@ -498,6 +489,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
       >
         <motion.a
           href="#about"
+          onClick={(e) => scrollToSection(e, 'about')}
           aria-label="Scroll to about section"
           initial={prefersReduced ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}

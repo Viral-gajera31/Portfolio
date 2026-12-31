@@ -43,9 +43,9 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p>
               When you submit the contact form, the name, email address, subject, and message you
-              provide are validated via Zod and transmitted to the site owner via the Resend email
-              API solely to respond to your inquiry. An in-memory IP rate limit protects the
-              endpoint from abuse without persistent tracking.
+              provide are validated server-side via Zod and delivered to the site owner&apos;s inbox
+              (via Gmail SMTP or Resend) solely to respond to your inquiry. An in-memory IP rate
+              limit protects the endpoint from abuse without persistent tracking.
             </p>
           </section>
 

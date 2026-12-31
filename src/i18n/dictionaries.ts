@@ -89,13 +89,6 @@ export interface Dictionary {
     };
   };
   footer: {
-    bannerTitlePrefix: string;
-    bannerTitleAccent: string;
-    bannerSubtitle: string;
-    sectionsTitle: string;
-    elsewhereTitle: string;
-    languagesTitle: string;
-    techCreditsTitle: string;
     legalNotice: string;
     privacyPolicy: string;
     allRightsReserved: string;
@@ -205,14 +198,6 @@ export const dictionary: Dictionary = {
     },
   },
   footer: {
-    bannerTitlePrefix: 'Ready to collaborate on',
-    bannerTitleAccent: 'software & product engineering',
-    bannerSubtitle:
-      "Send a message or download my CV — I'd be glad to connect and discuss how I can contribute.",
-    sectionsTitle: 'SECTIONS',
-    elsewhereTitle: 'ELSEWHERE',
-    languagesTitle: 'LANGUAGES',
-    techCreditsTitle: 'THIS SITE',
     legalNotice: 'Legal notice',
     privacyPolicy: 'Privacy policy',
     allRightsReserved: 'All rights reserved',
@@ -221,7 +206,7 @@ export const dictionary: Dictionary = {
   legal: {
     backHome: 'Back to portfolio',
     privacyTitle: 'Privacy Policy',
-    privacyUpdated: 'Template · Update with your jurisdiction details',
+    privacyUpdated: 'Last updated · 2026',
     imprintTitle: 'Legal Notice',
   },
 };

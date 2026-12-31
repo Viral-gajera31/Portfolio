@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { DM_Sans, Space_Grotesk } from 'next/font/google';
+import { getSiteUrl } from '@/lib/site-url';
 import './globals.css';
 
 const spaceGrotesk = Space_Grotesk({
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
   title: 'Viral Gajera — Software & Web Developer',
   description:
     'Personal portfolio of Viral Gajera, Software & Web Developer based in Bangalore (PES University MCA, VNSGU BCA), building web applications, structured databases, and AI-driven projects.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  metadataBase: new URL(getSiteUrl()),
 };
 
 export default function RootLayout({

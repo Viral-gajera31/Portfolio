@@ -1,7 +1,7 @@
 export type AccentTone = 'cyan' | 'sky' | 'indigo' | 'lavender' | 'purple' | 'emerald' | 'pink' | 'amber';
 
 export interface SocialLink {
-  id: 'github' | 'linkedin' | 'email' | 'website' | 'x';
+  id: 'github' | 'linkedin' | 'instagram' | 'email' | 'website' | 'x';
   label: string;
   href: string;
   handle?: string;
