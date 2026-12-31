@@ -30,8 +30,9 @@ export function ProfileAvatar3D({
 
   const inViewRef = useRef(true);
   const userWantedSoundRef = useRef(true);
+  const audioUnlockedRef = useRef(false);
 
-  const [isMuted, setIsMuted] = useState(true);
+  const [isMuted, setIsMuted] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   const isHero = size === 'hero';
@@ -47,23 +48,25 @@ export function ProfileAvatar3D({
 
   const syncPlaybackForHero = useCallback(async () => {
     const video = videoRef.current;
-    if (!video || prefersReduced) return;
+    if (!video || prefersReduced) return false;
 
     if (!inViewRef.current) {
       video.muted = true;
       video.pause();
       setIsMuted(true);
-      return;
+      return false;
     }
 
     if (userWantedSoundRef.current) {
       video.muted = false;
+      video.volume = 1;
       try {
         await video.play();
+        audioUnlockedRef.current = true;
         setIsMuted(false);
-        return;
+        return true;
       } catch {
-        // Browser blocked unmuted autoplay before first user gesture; keep visual video running muted
+        // Browser blocked unmuted autoplay before first user gesture; fall back to muted playback
       }
     }
 
@@ -74,11 +77,18 @@ export function ProfileAvatar3D({
     } catch {
       // Ignore if playback cannot start yet
     }
+    return false;
   }, [prefersReduced]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container || prefersReduced) return;
+
+    const removeUnlockListeners = () => {
+      window.removeEventListener('click', handleFirstInteraction, true);
+      window.removeEventListener('touchend', handleFirstInteraction, true);
+      window.removeEventListener('keydown', handleFirstInteraction, true);
+    };
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -95,22 +105,26 @@ export function ProfileAvatar3D({
       if (muteButtonRef.current && e.target instanceof Node && muteButtonRef.current.contains(e.target)) {
         return;
       }
-      if (inViewRef.current && userWantedSoundRef.current) {
-        void syncPlaybackForHero();
+      if (!userWantedSoundRef.current || audioUnlockedRef.current) {
+        removeUnlockListeners();
+        return;
       }
-      window.removeEventListener('pointerdown', handleFirstInteraction);
-      window.removeEventListener('keydown', handleFirstInteraction);
+      if (inViewRef.current) {
+        void syncPlaybackForHero().then((unlocked) => {
+          if (unlocked) {
+            removeUnlockListeners();
+          }
+        });
+      }
     };
 
-    window.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
-    window.addEventListener('keydown', handleFirstInteraction, { passive: true });
-
-    void syncPlaybackForHero();
+    window.addEventListener('click', handleFirstInteraction, { capture: true, passive: true });
+    window.addEventListener('touchend', handleFirstInteraction, { capture: true, passive: true });
+    window.addEventListener('keydown', handleFirstInteraction, { capture: true, passive: true });
 
     return () => {
       observer.disconnect();
-      window.removeEventListener('pointerdown', handleFirstInteraction);
-      window.removeEventListener('keydown', handleFirstInteraction);
+      removeUnlockListeners();
     };
   }, [prefersReduced, syncPlaybackForHero]);
 
@@ -121,6 +135,10 @@ export function ProfileAvatar3D({
     const nextMuted = !isMuted;
     userWantedSoundRef.current = !nextMuted;
     video.muted = nextMuted;
+    if (!nextMuted) {
+      video.volume = 1;
+      audioUnlockedRef.current = true;
+    }
     setIsMuted(nextMuted);
 
     if (!nextMuted && inViewRef.current) {
@@ -189,9 +207,7 @@ export function ProfileAvatar3D({
                 ref={videoRef}
                 src="/videos/viral-avatar.mp4"
                 poster={src}
-                autoPlay
                 loop
-                muted
                 playsInline
                 preload="auto"
                 aria-label={`${name} animated 3D avatar`}
